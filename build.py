@@ -12,6 +12,8 @@ DOMAIN = "https://xn--travaux-rnovation-entretien-joc.fr"
 NAME = "Expertise Travaux"
 PUBLIC = CFG["publicEmail"]
 PARTNER = CFG["partnerEmail"]
+HOME_STAGING_URL = "https://homestaginginterieur.systeme.io/"
+DIAGNOSTICS_URL = "https://diaghunter.fr/"
 READY = all(CFG[key] for key in ("telephone", "hostLegal", "retentionPolicy", "mediation"))
 PAGES = {}
 IMG_DIR = ROOT / "assets"
@@ -78,9 +80,13 @@ def shell(path, title, desc, body, data=None, image=None, index=True):
     if index:
         PAGES[path] = image if og else None
 
+def service_url(slug):
+    return HOME_STAGING_URL if slug == "home-staging" else f"/travaux/{slug}/"
+
+
 def service_cards(items):
     return '<div class="cards">' + "".join(
-        f'<a class="card" href="/travaux/{slug}/">{illustration(photo+"-apres", "Illustration générée · "+short) if photo else ""}<div><h3>{short}</h3><p>{title}</p><span>Voir la prestation ↗</span></div></a>'
+        f'<a class="card" href="{service_url(slug)}">{illustration(photo+"-apres", "Illustration générée · "+short) if photo else ""}<div><h3>{short}</h3><p>{title}</p><span>{"Voir le site partenaire" if slug == "home-staging" else "Voir la prestation"} ↗</span></div></a>'
         for slug,short,title,_,_,photo in items) + "</div>"
 
 def zone_links():
@@ -126,9 +132,9 @@ def comparison(gallery, subject):
 hero = illustration("hero","Artisan dans un appartement francilien en rénovation, illustration générée",True)
 shell("/", "Travaux et rénovation tous corps d’état en Île-de-France",
       "Décrivez votre projet de rénovation, d’entretien ou de travaux. Demande de devis pour particuliers, syndics et gestionnaires dans les 8 départements franciliens.",
-      f'''<section class="hero"><div class="wrap hero-grid"><div><p class="eyebrow">Travaux en Île-de-France</p><h1>Vos travaux,<br> du premier devis <em>aux finitions.</em></h1><p class="lead">Rénovation complète, intervention ciblée ou entretien d’un immeuble. Décrivez votre projet pour être orienté vers des entreprises adaptées au chantier.</p><div class="actions">{button("/devis/","Décrire mon projet")}{a("/travaux/","Explorer les travaux","outline")}</div></div><div class="hero-media">{hero}{'<span>Illustration générée</span>' if hero else ''}</div></div></section>
+      f'''<section class="hero"><div class="wrap hero-grid"><div><p class="eyebrow">Travaux en Île-de-France</p><h1>Vos travaux,<br> du premier devis <em>aux finitions.</em></h1><p class="lead">Rénovation complète, intervention ciblée ou entretien d’un immeuble. Décrivez votre projet pour être orienté vers des entreprises adaptées au chantier.</p><div class="actions">{button("/devis/","Décrire mon projet")}{a("/travaux/","Explorer les travaux","outline")}{a(DIAGNOSTICS_URL,"Besoin d’un diagnostic immobilier ?","outline")}</div></div><div class="hero-media">{hero}{'<span>Illustration générée</span>' if hero else ''}</div></div></section>
 <div class="proof"><div class="wrap"><span>Paris et les 7 autres départements franciliens</span><span>Particuliers et gestionnaires de biens</span><span>Devis et facturation par les entreprises</span></div></div>
-<section class="wrap section"><div class="section-top"><div><p class="eyebrow">Choisir une prestation</p><h2>Quels travaux prévoyez-vous ?</h2></div>{a("/travaux/","Tous les corps d’état ↗","outline")}</div>{service_cards([SERVICES[i] for i in [0,10,2,14,5,19]])}</section>
+<section class="wrap section"><div class="section-top"><div><p class="eyebrow">Choisir une prestation</p><h2>Quels travaux prévoyez-vous ?</h2></div>{a("/travaux/","Tous les corps d’état ↗","outline")}</div>{service_cards([SERVICES[i] for i in [0,10,2,14,5,19,1]])}</section>
 <section class="section tint"><div class="wrap"><h2>Du besoin à la mise en relation</h2><div class="steps">{info("Décrivez le chantier","Indiquez le lieu, les travaux et l’échéance. Le formulaire prépare un e-mail.")}{info("Précisez le dossier","Ajoutez les photos, les plans ou les rapports utiles dans votre messagerie avant l’envoi.")}{info("Échangez avec les entreprises","Les entreprises retenues selon les compétences et disponibilités établissent leurs devis et facturent directement.")}</div></div></section>
 <section class="wrap section"><h2>Dans toute l’Île-de-France</h2>{zone_links()}</section>
 <section class="tint section"><div class="wrap section-top"><div><h2>Vous gérez des biens immobiliers ?</h2><p>Présentez les besoins d’un logement, d’une copropriété ou de plusieurs sites.</p></div>{button("/gestionnaires/","Espace gestionnaires")}</div></section>''')
