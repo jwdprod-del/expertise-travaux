@@ -86,7 +86,7 @@ def service_url(slug):
 
 def service_cards(items):
     return '<div class="cards">' + "".join(
-        f'<a class="card" href="{service_url(slug)}">{illustration(photo+"-apres", "Illustration générée · "+short) if photo else ""}<div><h3>{short}</h3><p>{title}</p><span>{"Voir le site partenaire" if slug == "home-staging" else "Voir la prestation"} ↗</span></div></a>'
+        f'<a class="card" href="{service_url(slug)}">{illustration(photo+"-apres", "Illustration générée · "+short) if photo else ""}<div><h3>{"Home Staging Intérieur – Ameublement de locations meublées" if slug == "home-staging" else short}</h3><p>{"Du choix du mobilier, des équipements et de la décoration jusqu’à leur installation dans votre logement destiné à la location." if slug == "home-staging" else title}</p><span>{"Voir le site partenaire" if slug == "home-staging" else "Voir la prestation"} ↗</span></div></a>'
         for slug,short,title,_,_,photo in items) + "</div>"
 
 def zone_links():
