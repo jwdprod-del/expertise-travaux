@@ -96,8 +96,8 @@ PHOTO_DETAILS = {
     "rehabilitation": ("Appartement mis à nu avec murs bruts", "Appartement réhabilité avec parquet et murs clairs"),
     "home-staging": ("Salon peu meublé avant mise en valeur", "Salon réaménagé pour une mise en vente ou location"),
     "electricite": ("Ancien tableau électrique dans un logement", "Tableau électrique mural rénové"),
-    "cloisons": ("Pièce ouverte avant redistribution intérieure", "Nouvelle cloison de séparation avec bloc-porte"),
-    "isolation": ("Combles avec charpente apparente", "Combles après isolation et pose du parement"),
+    "cloisons": ("Pièce ouverte avant redistribution intérieure", "Plaques posées sur une partie de l’ossature de la cloison"),
+    "isolation": ("Combles avec charpente apparente", "Nouvel isolant sur le plancher des combles"),
     "isolation-exterieure": ("Façade de pavillon avant isolation extérieure", "Façade de pavillon après isolation extérieure et enduit"),
     "isolation-interieure": ("Mur intérieur et radiateur avant doublage", "Mur avec finition après isolation intérieure"),
     "sols": ("Parquet marqué dans une entrée", "Parquet rénové dans une entrée d’immeuble"),
@@ -127,7 +127,7 @@ def comparison(gallery, subject):
             items.append(f'<figure>{img}<figcaption>{label}</figcaption></figure>')
     if not items:
         return ""
-    return '<section class="wrap section"><h2>Exemples illustrés</h2><p>Scènes fictives générées par IA. Elles illustrent des situations possibles de chantier.</p><div class="comparisons">'+"".join(items)+"</div></section>"
+    return '<section class="wrap section"><h2>Exemples illustrés</h2><p>Simulations générées par IA. Pour chaque comparaison, l’image après travaux est une retouche de l’image avant travaux.</p><div class="comparisons">'+"".join(items)+"</div></section>"
 
 hero = illustration("hero","Artisan dans un appartement francilien en rénovation, illustration générée",True)
 shell("/", "Travaux et rénovation tous corps d’état en Île-de-France",
