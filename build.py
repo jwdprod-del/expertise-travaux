@@ -59,7 +59,7 @@ def shell(path, title, desc, body, data=None, image=None, index=True):
         schema["@graph"].append(data)
     image = image or "hero"
     og = f'<meta property="og:image" content="{DOMAIN}/assets/{image}.webp">' if (IMG_DIR/(image+".webp")).exists() else ""
-    phone = " · " + a("tel:"+CFG["telephone"], CFG["telephone"]) if CFG["telephone"] else ""
+    phone = " · " + a("tel:"+CFG["telephone"].replace(" ", ""), CFG["telephone"]) if CFG["telephone"] else ""
     markup = f'''<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{h(full)}</title><meta name="description" content="{h(desc)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{canonical}">
 <meta property="og:locale" content="fr_FR"><meta property="og:type" content="website"><meta property="og:url" content="{canonical}">
@@ -86,6 +86,25 @@ def service_cards(items):
 def zone_links():
     return '<div class="zones">'+"".join(a(f"/ile-de-france/{code}/",f"{code} · {name}") for code,name,_ in DEPTS)+"</div>"
 
+PHOTO_DETAILS = {
+    "rehabilitation": ("Appartement mis à nu avec murs bruts", "Appartement réhabilité avec parquet et murs clairs"),
+    "home-staging": ("Salon peu meublé avant mise en valeur", "Salon réaménagé pour une mise en vente ou location"),
+    "electricite": ("Ancien tableau électrique dans un logement", "Tableau électrique mural rénové"),
+    "cloisons": ("Pièce ouverte avant redistribution intérieure", "Nouvelle cloison de séparation avec bloc-porte"),
+    "isolation": ("Combles avec charpente apparente", "Combles après isolation et pose du parement"),
+    "isolation-exterieure": ("Façade de pavillon avant isolation extérieure", "Façade de pavillon après isolation extérieure et enduit"),
+    "isolation-interieure": ("Mur intérieur et radiateur avant doublage", "Mur avec finition après isolation intérieure"),
+    "sols": ("Parquet marqué dans une entrée", "Parquet rénové dans une entrée d’immeuble"),
+    "maconnerie": ("Muret de jardin en briques dégradées", "Muret de jardin en briques après reprise"),
+    "carrelage": ("Carrelage usé dans une entrée", "Carrelage neuf en céramique mate"),
+    "salle-de-bain": ("Ancienne salle de bain avec baignoire", "Salle de bain rénovée avec douche et paroi"),
+    "cuisine": ("Cuisine étroite avec anciens meubles foncés", "Cuisine rénovée avec meubles vert sauge"),
+    "plomberie": ("Anciennes évacuations sous un évier", "Siphon et raccords remplacés sous évier"),
+    "chaudiere": ("Emplacement de chaudière avant la pose", "Chaudière murale posée dans le local technique", "Ancienne chaudière murale", "Chaudière murale récente après remplacement"),
+    "toiture": ("Couverture de pavillon à tuiles vieillies", "Couverture de pavillon à tuiles neuves"),
+    "toiture-terrasse": ("Membrane usée sur un toit plat", "Membrane et relevés d’étanchéité rénovés sur un toit plat"),
+}
+
 def comparison(gallery, subject):
     if not gallery:
         return ""
@@ -96,8 +115,8 @@ def comparison(gallery, subject):
     if gallery == "chaudiere":
         pairs += [("Avant le remplacement","remplacement-avant"),("Après le remplacement","remplacement-apres")]
     items = []
-    for label, suffix in pairs:
-        img = illustration(f"{gallery}-{suffix}", f"{subject} — {label.lower()}, illustration générée")
+    for (label, suffix), description in zip(pairs, PHOTO_DETAILS[gallery]):
+        img = illustration(f"{gallery}-{suffix}", description + ", illustration générée")
         if img:
             items.append(f'<figure>{img}<figcaption>{label}</figcaption></figure>')
     if not items:
@@ -164,7 +183,7 @@ def form(mode, address, fields):
 regional = select("dep","Département du chantier",[(code,f"{code} · {name}") for code,name,_ in DEPTS])
 identity = field("nom","Nom ou société",80)+field("telephone","Téléphone de rappel",25,False,"tel")
 shell("/devis/","Demande de devis travaux en ligne","Préparez votre demande de devis pour des travaux en Île-de-France. La demande est envoyée depuis votre propre messagerie.",
-      headblock("Devis travaux","Décrivez votre chantier","Préparez votre demande en quelques questions. Votre application e-mail s’ouvrira avec le message prérempli. Relisez-le, joignez vos fichiers et envoyez-le vous-même.")+
+      headblock("Devis travaux","Décrivez votre chantier","Préparez votre demande en quelques questions. Votre application e-mail s’ouvrira avec le message prérempli. Relisez-le, joignez vos fichiers et envoyez-le vous-même. Votre demande est valable un mois à compter de sa réception.")+
       form("devis",PUBLIC,identity+select("profil","Votre profil",[("particulier","Particulier"),("gestionnaire","Gestionnaire, syndic ou bailleur")])+regional+
            field("commune","Commune ou code postal",80)+select("travaux","Travaux principaux",[(item[0],item[1]) for item in SERVICES])+
            field("bien","Type de bien",60)+field("surface","Surface approximative",35,False)+field("echeance","Période souhaitée",65,False)+field("budget","Budget indicatif",50,False)))
@@ -187,7 +206,7 @@ mediation = h(CFG["mediation"]) or "Coordonnées à renseigner avant ouverture d
 retention = h(CFG["retentionPolicy"]) or "Durées de conservation du service à valider avant ouverture."
 for path,title,body in [
 ("/mentions-legales/","Mentions légales",f"<h2>Éditeur</h2><p>Diag Hunter, SAS au capital de 1 000 €, 149 avenue du Maine, 75014 Paris. RCS Paris 911 508 315. TVA intracommunautaire FR91 911 508 315.</p><p>Directeur de publication : Sylvain Poully. Téléphone : {phone} Courriel : {a('mailto:'+PUBLIC,PUBLIC)}.</p><h2>Hébergement</h2><p>{host}</p><h2>Médiation de la consommation</h2><p>{mediation}</p>"),
-("/fonctionnement/","Conditions du service","<h2>Demander une mise en relation</h2><p>La demande préparée sur ce site ne vaut ni commande, ni signature d’un devis. La disponibilité d’une entreprise et la faisabilité des travaux sont confirmées au cas par cas.</p><h2>Devis, contrat et règlement</h2><p>Les entreprises transmettent leurs propres devis et conditions. Le contrat de travaux est conclu avec l’entreprise choisie et payée directement auprès d’elle.</p><h2>Adhésion des entreprises</h2><p>Les conditions d’adhésion sont convenues dans un contrat distinct. Il n’y a aucun paiement sur le site.</p>"),
+("/fonctionnement/","Conditions du service","<h2>Demander une mise en relation</h2><p>La demande préparée sur ce site ne vaut ni commande, ni signature d’un devis. La demande peut être instruite pendant un mois à compter de sa réception. Au-delà, vous pouvez envoyer une nouvelle demande. La disponibilité d’une entreprise et la faisabilité des travaux sont confirmées au cas par cas.</p><h2>Devis, contrat et règlement</h2><p>Les entreprises transmettent leurs propres devis et conditions. Le contrat de travaux est conclu avec l’entreprise choisie et payée directement auprès d’elle.</p><h2>Adhésion des entreprises</h2><p>Les conditions d’adhésion sont convenues dans un contrat distinct. Il n’y a aucun paiement sur le site.</p>"),
 ("/cookies/","Politique de cookies","<h2>Traceurs du site</h2><p>Le site n’installe aucun cookie de mesure d’audience, de publicité ou de personnalisation. Les formulaires fonctionnent sans stockage local des réponses.</p><h2>Messagerie</h2><p>Lorsque vous ouvrez votre application e-mail, ses propres paramètres et règles de confidentialité s’appliquent.</p>"),
 ("/confidentialite/","Politique de confidentialité",f"<h2>Responsable du traitement</h2><p>Diag Hunter, 149 avenue du Maine, 75014 Paris. Contact : {a('mailto:'+PUBLIC,PUBLIC)}.</p><h2>Données et finalités</h2><p>Votre navigateur prépare localement le message. Quand vous l’envoyez depuis votre messagerie, Diag Hunter reçoit votre adresse, les renseignements que vous fournissez et vos pièces jointes. Ces éléments servent à répondre, qualifier le projet, organiser la mise en relation ou étudier une candidature. Selon le cas, le traitement repose sur les démarches précontractuelles demandées ou sur l’intérêt légitime de répondre à un message général.</p><h2>Destinataires</h2><p>Les personnes habilitées chez Diag Hunter et les prestataires techniques nécessaires au traitement du message peuvent accéder aux données. En cas de mise en relation, les informations utiles au devis peuvent être transmises aux entreprises concernées.</p><h2>Conservation</h2><p>{retention}</p><h2>Vos droits</h2><p>Selon la situation, vous pouvez demander l’accès, la rectification, l’effacement, la limitation, exercer votre droit d’opposition ou demander la portabilité. Écrivez à {a('mailto:'+PUBLIC,PUBLIC)}. Vous pouvez également saisir la {a('https://www.cnil.fr/fr/plaintes','CNIL')}.</p>"),
 ]:
