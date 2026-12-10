@@ -1,0 +1,15 @@
+name: Construire le site
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 build.py
+      - run: node --check assets/forms.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: expertise-travaux-ionos
+          path: public/
